@@ -1,6 +1,9 @@
 global:
   scrape_interval: 5s
   evaluation_interval: 5s
+  external_labels:
+    cluster: full-example
+    replica: "0"
 
 scrape_configs:
   - job_name: metrics-generator

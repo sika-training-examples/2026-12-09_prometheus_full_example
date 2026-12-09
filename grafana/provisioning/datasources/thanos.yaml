@@ -4,4 +4,4 @@ datasources:
     uid: thanos
     type: prometheus
     access: proxy
-    url: http://thanos:9090
+    url: http://thanos-query:10902

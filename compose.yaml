@@ -19,8 +19,49 @@ services:
       - --web.console.libraries=/usr/share/prometheus/console_libraries
       - --web.console.templates=/usr/share/prometheus/consoles
       - --web.enable-lifecycle
+      - --storage.tsdb.min-block-duration=2h
+      - --storage.tsdb.max-block-duration=2h
     ports:
       - 9090:9090
+
+  thanos-sidecar:
+    image: thanosio/thanos:v0.42.5
+    user: root
+    ports:
+      - 10902:10902
+    command:
+      - sidecar
+      - --prometheus.url=http://prometheus:9090
+      - --tsdb.path=/prometheus
+      - --objstore.config-file=/thanos/thanos-bucket.yml
+    volumes:
+      - prometheus-data:/prometheus
+      - ./thanos:/thanos
+      - thanos-data:/thanos-data
+
+  thanos-store:
+    image: thanosio/thanos:v0.42.5
+    user: root
+    ports:
+      - 10912:10902
+    command:
+      - store
+      - --data-dir=/thanos-store-cache
+      - --objstore.config-file=/thanos/thanos-bucket.yml
+    volumes:
+      - ./thanos:/thanos
+      - thanos-data:/thanos-data
+
+  thanos-query:
+    image: thanosio/thanos:v0.42.5
+    ports:
+      - 10922:10902
+    command:
+      - query
+      - --endpoint=thanos-sidecar:10901
+      - --endpoint=thanos-store:10901
+      - --query.replica-label=replica
+
   grafana:
     image: grafana/grafana
     ports:
@@ -41,3 +82,4 @@ services:
 
 volumes:
   prometheus-data:
+  thanos-data:
