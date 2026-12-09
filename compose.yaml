@@ -1,0 +1,43 @@
+name: full-example
+services:
+  metrics-generator-1:
+    image: ghcr.io/ondrejsikaregistry/metrics-generator
+    ports:
+      - 8001:8000
+  metrics-generator-2:
+    image: ghcr.io/ondrejsikaregistry/metrics-generator
+    ports:
+      - 8002:8000
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./prometheus:/etc/prometheus
+      - prometheus-data:/prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --web.console.libraries=/usr/share/prometheus/console_libraries
+      - --web.console.templates=/usr/share/prometheus/consoles
+      - --web.enable-lifecycle
+    ports:
+      - 9090:9090
+  grafana:
+    image: grafana/grafana
+    ports:
+      - 3000:3000
+    environment:
+      GF_PLUGIN_PROMETHEUS_AS_EXTERNAL: "true"
+      GF_PLUGINS_PREINSTALL_SYNC: prometheus
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_HOST: lab20.sikademo.com:25
+      GF_SMTP_FROM_ADDRESS: g-mac@mac.com
+      GF_SMTP_STARTTLS_POLICY: NoStartTLS
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/dashboards:/dashboards
+
+volumes:
+  prometheus-data:

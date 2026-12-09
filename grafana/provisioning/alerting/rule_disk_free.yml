@@ -1,0 +1,39 @@
+apiVersion: 1
+groups:
+  - orgId: 1
+    name: disk_free
+    folder: my_grafana_alerts
+    interval: 30s
+    rules:
+      - uid: free-disk-space
+        title: FreeDiskSpace
+        condition: B
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange:
+              from: 600
+              to: 0
+            model:
+              refId: A
+              expr: disk_free_bytes / 1024^3
+              instant: true
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator:
+                    type: lt
+                    params:
+                      - 10
+        for: 0m
+        noDataState: NoData
+        execErrState: Error
+        labels:
+          severity: critical
+        annotations:
+          summary: Free disk space is below 10 GB
+          description: The free disk space on the node has dropped below 10 GB.

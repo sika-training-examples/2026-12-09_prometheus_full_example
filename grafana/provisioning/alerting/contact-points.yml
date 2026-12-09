@@ -1,0 +1,16 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: email-all
+    receivers:
+      - uid: email-all
+        type: email
+        settings:
+          addresses: g-all@demo.com
+  - orgId: 1
+    name: email-critical
+    receivers:
+      - uid: email-critical
+        type: email
+        settings:
+          addresses: g-critical@demo.com
